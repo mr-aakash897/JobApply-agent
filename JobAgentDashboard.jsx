@@ -115,7 +115,7 @@ export default function JobAgentDashboard() {
   const saveConfig = () => {
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
-    addLog("⚙️ Config saved", "success");
+    addLog("⚙️ Profile saved locally; secrets belong in .env", "success");
   };
 
   const s = (color) => ({ color });
@@ -336,6 +336,7 @@ export default function JobAgentDashboard() {
               {/* Notifications */}
               <div style={{ background: "#161b22", border: "1px solid #21262d", borderRadius: 12, padding: 20 }}>
                 <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, color: "#e6edf3" }}>📬 Notifications</div>
+                <div style={{ fontSize: 11, color: "#8b949e", marginBottom: 14 }}>Secrets are loaded from .env in the Python app.</div>
                 <div style={{ marginBottom: 12 }}>
                   <label>Telegram Bot Token</label>
                   <input placeholder="1234567890:ABC..." value={config.telegramToken} onChange={e => setConfig(c => ({...c,telegramToken:e.target.value}))} />
@@ -360,7 +361,7 @@ export default function JobAgentDashboard() {
               <button onClick={saveConfig} style={{ background: saved ? "#238636" : "#1f6feb", border: "none", borderRadius: 8, padding: "10px 24px", color: "#fff", fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "background 0.3s" }}>
                 {saved ? "✓ Saved!" : "💾 Save Config"}
               </button>
-              <div style={{ fontSize: 11, color: "#8b949e", display: "flex", alignItems: "center" }}>Config is saved to config.json in your agent folder.</div>
+              <div style={{ fontSize: 11, color: "#8b949e", display: "flex", alignItems: "center" }}>Config stays local; notification secrets belong in .env.</div>
             </div>
           </div>
         )}
@@ -388,9 +389,10 @@ export default function JobAgentDashboard() {
               <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 12, color: "#e6edf3" }}>🚀 How to Run Locally</div>
               {[
                 ["1. Install deps", "pip install -r requirements.txt"],
-                ["2. Configure", "Edit config.json with your profile & Telegram/Email"],
-                ["3. Run once", "python job_agent.py"],
-                ["4. Schedule daily", "python scheduler.py"],
+                ["2. Configure profile", "Edit config.json with your profile & run settings"],
+                ["3. Configure secrets", "Copy .env.example to .env and fill Telegram/Email values"],
+                ["4. Run once", "python job_agent.py"],
+                ["5. Schedule daily", "python scheduler.py"],
               ].map(([label, cmd]) => (
                 <div key={label} style={{ marginBottom: 10 }}>
                   <div style={{ fontSize: 11, color: "#8b949e", marginBottom: 4 }}>{label}</div>

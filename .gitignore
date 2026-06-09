@@ -14,5 +14,8 @@ dist/
 .vscode/
 job_applications.xlsx
 config.json
+.env
+.env.*
+!.env.example
 *.pdf
 *.log

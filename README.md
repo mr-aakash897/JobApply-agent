@@ -18,7 +18,8 @@ job_agent.py          Main job search, scoring, logging, and notification flow
 scheduler.py          Daily scheduler that runs the agent at a configured time
 resume_parser.py      Resume text/PDF parser that updates profile fields
 telegram_setup.py     Telegram bot setup helper for token and chat ID
-config.example.json   Safe starter config you can copy to config.json
+config.example.json   Safe starter config for profile and run settings
+.env.example          Secret values for Telegram and email
 requirements.txt      Python dependencies
 README.md             Project overview and setup guide
 ```
@@ -43,19 +44,25 @@ pip install -r requirements.txt
 copy config.example.json config.json
 ```
 
-3. Optional: parse your resume to update search keywords and target roles.
+3. Copy the secret template and fill in your notification values.
+
+```bash
+copy .env.example .env
+```
+
+4. Optional: parse your resume to update search keywords and target roles.
 
 ```bash
 python resume_parser.py your_resume.pdf
 ```
 
-4. Optional: configure Telegram notifications.
+5. Optional: configure Telegram notifications.
 
 ```bash
 python telegram_setup.py YOUR_BOT_TOKEN
 ```
 
-If you prefer email, fill in the `notifications` section in `config.json`.
+If you prefer email, fill in the matching `EMAIL_FROM`, `EMAIL_TO`, and `EMAIL_PASSWORD` values in `.env`.
 
 ## Run the agent
 
@@ -73,14 +80,17 @@ python scheduler.py
 
 ## Configuration
 
-The main settings live in `config.json`:
+The main settings are split across two local files:
 
+- `config.json` stores profile, platform, and scheduling settings.
+- `.env` stores secret values like Telegram tokens and email passwords.
 - `profile.search_keywords` controls what the agent searches for.
 - `profile.target_roles` defines the roles used for scoring.
 - `platforms` selects which job boards to query.
 - `max_per_platform` caps results pulled from each source.
 - `schedule_time` sets the daily run time.
-- `notifications` stores Telegram or email delivery settings.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` power Telegram digests.
+- `EMAIL_FROM`, `EMAIL_TO`, and `EMAIL_PASSWORD` power email digests.
 
 ## Output
 
@@ -90,9 +100,10 @@ The main settings live in `config.json`:
 
 ## Notes for GitHub
 
-- `config.json` is ignored by git because it may contain private tokens.
+- `config.json` is ignored by git because it is a local run profile.
+- `.env` is ignored by git so notification secrets stay out of the repository.
 - `job_applications.xlsx` is generated locally and should not be committed.
-- Use `config.example.json` as the public starter template for new installs.
+- Use `config.example.json` and `.env.example` as the public starter templates for new installs.
 
 ## Future improvements
 

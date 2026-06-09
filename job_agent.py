@@ -4,18 +4,21 @@ Uses python-jobspy for LinkedIn, Indeed, Glassdoor + custom scraper for Internsh
 Logs to Excel and sends Telegram/Email daily digest.
 """
 
-import json, time, random, logging, smtplib, requests
+import json, os, time, random, logging, smtplib, requests
 from datetime import datetime, date
 from pathlib import Path
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 log = logging.getLogger(__name__)
+
+load_dotenv()
 
 EXCEL_FILE  = "job_applications.xlsx"
 CONFIG_FILE = "config.json"
@@ -31,10 +34,20 @@ HEADERS = {
 # CONFIG
 # ─────────────────────────────────────────────
 def load_config():
-    if not Path(CONFIG_FILE).exists():
-        return {}
-    with open(CONFIG_FILE) as f:
-        return json.load(f)
+    config = {}
+    if Path(CONFIG_FILE).exists():
+        with open(CONFIG_FILE, encoding="utf-8") as f:
+            config = json.load(f)
+
+    notifications = config.get("notifications", {})
+    config["notifications"] = {
+        "telegram_token": os.getenv("TELEGRAM_BOT_TOKEN", notifications.get("telegram_token", "")),
+        "telegram_chat_id": os.getenv("TELEGRAM_CHAT_ID", notifications.get("telegram_chat_id", "")),
+        "email_from": os.getenv("EMAIL_FROM", notifications.get("email_from", "")),
+        "email_to": os.getenv("EMAIL_TO", notifications.get("email_to", "")),
+        "email_password": os.getenv("EMAIL_PASSWORD", notifications.get("email_password", "")),
+    }
+    return config
 
 # ─────────────────────────────────────────────
 # EXCEL TRACKER
@@ -403,9 +416,8 @@ def build_report(jobs: list) -> str:
 def run_agent(config: dict = None):
     if config is None:
         config = load_config()
-    if not config:
-        log.error("config.json not found or empty.")
-        return []
+    if not Path(CONFIG_FILE).exists():
+        log.info("config.json not found; using defaults plus values from .env and the current environment.")
 
     profile          = config.get("profile", {})
     keywords         = profile.get("search_keywords", "software engineer fresher")

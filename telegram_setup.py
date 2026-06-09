@@ -6,11 +6,12 @@ Steps:
 2. Send /newbot → follow prompts → copy the API token
 3. Open your bot, send any message to it
 4. Run: python telegram_setup.py YOUR_TOKEN
-5. It will print your chat_id — paste both into config.json
+5. It will print your chat_id and save both values into .env
 """
 
-import sys, requests, json
+import sys, requests
 from pathlib import Path
+from dotenv import set_key
 
 def get_chat_id(token: str) -> str:
     url = f"https://api.telegram.org/bot{token}/getUpdates"
@@ -41,17 +42,12 @@ def send_test_message(token: str, chat_id: str):
     else:
         print(f"❌ Failed: {resp.text}")
 
-def save_to_config(token: str, chat_id: str, config_path: str = "config.json"):
-    if not Path(config_path).exists():
-        print(f"config.json not found at {config_path}")
-        return
-    with open(config_path) as f:
-        cfg = json.load(f)
-    cfg["notifications"]["telegram_token"] = token
-    cfg["notifications"]["telegram_chat_id"] = chat_id
-    with open(config_path, "w") as f:
-        json.dump(cfg, f, indent=2)
-    print(f"✅ Saved token and chat_id to {config_path}")
+def save_to_env(token: str, chat_id: str, env_path: str = ".env"):
+    path = Path(env_path)
+    path.touch(exist_ok=True)
+    set_key(env_path, "TELEGRAM_BOT_TOKEN", token)
+    set_key(env_path, "TELEGRAM_CHAT_ID", chat_id)
+    print(f"✅ Saved token and chat_id to {env_path}")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -63,4 +59,4 @@ if __name__ == "__main__":
     chat_id = get_chat_id(token)
     if chat_id:
         send_test_message(token, chat_id)
-        save_to_config(token, chat_id)
+        save_to_env(token, chat_id)

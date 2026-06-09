@@ -30,12 +30,5 @@
   ],
   "max_per_platform": 25,
   "auto_log_as_applied": false,
-  "schedule_time": "09:00",
-  "notifications": {
-    "telegram_token": "YOUR_BOT_TOKEN_HERE",
-    "telegram_chat_id": "YOUR_CHAT_ID_HERE",
-    "email_from": "",
-    "email_to": "",
-    "email_password": ""
-  }
+  "schedule_time": "09:00"
 }
